@@ -380,7 +380,7 @@ func (l *Loop) Run(ctx context.Context) error {
 				return nil
 			}
 		case ev := <-watcher.Events:
-			if strings.HasSuffix(ev.Name, "orders.json") || strings.HasSuffix(ev.Name, "orders-next.json") || strings.HasSuffix(ev.Name, "control.ndjson") {
+			if name := filepath.Base(ev.Name); name == "orders-next.json" || name == "control.ndjson" {
 				if err := l.Cycle(ctx); err != nil {
 					return err
 				}

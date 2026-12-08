@@ -1,6 +1,8 @@
 package loop
 
 import (
+	"bytes"
+	"encoding/json"
 	"fmt"
 	"path/filepath"
 	"strings"
@@ -88,8 +90,18 @@ func (l *Loop) flushState() error {
 			return fmt.Errorf("flush orders: %w", err)
 		}
 	}
-	if err := l.writeStateMarker(); err != nil {
-		return fmt.Errorf("flush state marker: %w", err)
+	// The marker records when state last changed, so refresh it only when the
+	// orders do; idle cycles would otherwise rewrite state.json every tick.
+	snapshot, err := json.Marshal(l.orders)
+	if err != nil {
+		return fmt.Errorf("encode orders snapshot: %w", err)
+	}
+	if !l.stateMarkerWritten || !bytes.Equal(snapshot, l.flushedOrders) {
+		if err := l.writeStateMarker(); err != nil {
+			return fmt.Errorf("flush state marker: %w", err)
+		}
+		l.flushedOrders = snapshot
+		l.stateMarkerWritten = true
 	}
 	if l.TestFlushBarrier != nil {
 		l.TestFlushBarrier()
