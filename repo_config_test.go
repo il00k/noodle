@@ -104,19 +104,31 @@ func TestClaudeProjectSettingsDenyOmarchySkills(t *testing.T) {
 }
 
 // claudeSecretFileDenyRules keep Claude Code from reading credential files.
-// Read(**/...) is anchored at the working directory. Read(//**/...) is anchored
-// at the filesystem root, which is the only form that reaches ~/.ssh and ~/.aws.
+// Read(**/...) is anchored at the working directory (kept for AgentGuard
+// CFG041-CFG042 exact-string checks). Read(//**/...) is anchored at the
+// filesystem root so it reaches files outside a linked worktree cwd, ~/.ssh,
+// ~/.aws, and Windows %APPDATA%\gcloud.
 var claudeSecretFileDenyRules = []string{
 	"Read(**/.env)",
 	"Read(**/.env.*)",
+	"Read(//**/.env)",
+	"Read(//**/.env.*)",
 	"Read(**/*.pem)",
 	"Read(**/*.key)",
 	"Read(**/*.p12)",
 	"Read(**/*.pfx)",
 	"Read(**/*.jks)",
+	"Read(//**/*.pem)",
+	"Read(//**/*.key)",
+	"Read(//**/*.p12)",
+	"Read(//**/*.pfx)",
+	"Read(//**/*.jks)",
 	"Read(//**/.aws/credentials)",
 	"Read(//**/.aws/config)",
+	"Read(~/.aws/**)",
+	"Read(//**/.aws/**)",
 	"Read(//**/.config/gcloud/**)",
+	"Read(//**/AppData/Roaming/gcloud/**)",
 	"Read(//**/application_default_credentials.json)",
 	"Read(//**/.azure/**)",
 	"Read(//**/.ssh/**)",
