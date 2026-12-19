@@ -95,9 +95,10 @@ func TestClaudeProjectSettingsDenyOmarchySkills(t *testing.T) {
 		denied[rule] = true
 	}
 	for _, name := range claudeOmarchySkillNames {
-		rule := "Skill(" + name + ")"
-		if !denied[rule] {
-			t.Errorf("permissions.deny is missing %q", rule)
+		for _, rule := range []string{"Skill(" + name + ")", "Skill(" + name + " *)"} {
+			if !denied[rule] {
+				t.Errorf("permissions.deny is missing %q", rule)
+			}
 		}
 	}
 }
